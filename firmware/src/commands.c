@@ -202,7 +202,7 @@ static void print_keycode(uint8_t code)
 static void disp_key_map(void)
 {
     for (int player = 0; player < 4; player++) {
-        printf("P%d:", player + 1);
+        printf("  P%d:", player + 1);
         for (int button = 0; button < 4; button++) {
             printf(" ");
             print_keycode(bishi_cfg->hid.map[player][button]);
@@ -213,7 +213,7 @@ static void disp_key_map(void)
 
 static void print_key_mapping(int player, int button)
 {
-    printf("P%d%c: ", player + 1, 'A' + button);
+    printf("  P%d%c: ", player + 1, 'A' + button);
     print_keycode(bishi_cfg->hid.map[player][button]);
     printf("\n");
 }
