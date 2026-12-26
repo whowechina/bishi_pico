@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <stdbool.h>
+#include <string.h>
 
 #include "pico/stdio.h"
 #include "pico/stdlib.h"
@@ -329,9 +330,16 @@ struct __attribute__((packed)) {
     uint8_t joy[4];
 } hid_report = {0};
 
+typedef struct __attribute__((packed)) {
+    uint8_t modifier;
+    uint8_t keys[15];
+} nkro_report_t;
+
 static void hid_update()
 {
     static uint64_t last_report = 0;
+    static uint16_t sent_buttons = 0;
+    static nkro_report_t sent_keys = {0};
     uint64_t now = time_us_64();
     if (now - last_report < 1000) {
         return;
@@ -346,8 +354,35 @@ static void hid_update()
     hid_report.joy[2] = report[5];
     hid_report.joy[3] = report[7];
 
-    if (tud_hid_ready()) {
-        tud_hid_n_report(0, REPORT_ID_JOYSTICK, &hid_report, sizeof(hid_report));
+    bool joy_enabled = bishi_cfg->hid.joy;
+    if (!joy_enabled) {
+        hid_report.buttons = 0;
+    }
+    if ((joy_enabled || sent_buttons) && tud_hid_n_ready(0) &&
+        tud_hid_n_report(0, REPORT_ID_JOYSTICK, &hid_report, sizeof(hid_report))) {
+        sent_buttons = hid_report.buttons;
+    }
+
+    nkro_report_t keys = {0};
+    bool key_enabled = bishi_cfg->hid.key;
+    if (key_enabled) {
+        uint16_t buttons = ((report[6] & 0x0f) << 12) | ((report[4] & 0x0f) << 8) |
+                           ((report[2] & 0x0f) << 4) | (report[0] & 0x0f);
+        for (int i = 0; i < 16; i++) {
+            if (buttons & (1u << i)) {
+                uint8_t code = bishi_cfg->hid.map[i / 4][i % 4];
+                if (code >= HID_KEY_CONTROL_LEFT && code <= HID_KEY_GUI_RIGHT) {
+                    keys.modifier |= 1u << (code - HID_KEY_CONTROL_LEFT);
+                } else if (code >= HID_KEY_A && code <= HID_KEY_SELECT) {
+                    keys.keys[code / 8] |= 1u << (code % 8);
+                }
+            }
+        }
+    }
+    const nkro_report_t empty_keys = {0};
+    if ((key_enabled || memcmp(&sent_keys, &empty_keys, sizeof(sent_keys)) != 0) &&
+        tud_hid_n_ready(1) && tud_hid_n_report(1, 0, &keys, sizeof(keys))) {
+        sent_keys = keys;
     }
 }
 

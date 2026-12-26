@@ -63,6 +63,10 @@ uint8_t const desc_hid_report_joy[] = {
     BISHI_PICO_REPORT_DESC_LIGHTS,
 };
 
+uint8_t const desc_hid_report_key[] = {
+    BISHI_PICO_REPORT_DESC_NKRO,
+};
+
 // Invoked when received GET HID REPORT DESCRIPTOR
 // Application return pointer to descriptor
 // Descriptor contents must exist long enough for transfer to complete
@@ -71,6 +75,8 @@ uint8_t const* tud_hid_descriptor_report_cb(uint8_t itf)
     switch (itf) {
         case 0:
             return desc_hid_report_joy;
+        case 1:
+            return desc_hid_report_key;
         default:
             return NULL;
     }
@@ -79,13 +85,14 @@ uint8_t const* tud_hid_descriptor_report_cb(uint8_t itf)
 // Configuration Descriptor
 //--------------------------------------------------------------------+
 
-enum { ITF_NUM_JOY, ITF_NUM_CLI, ITF_NUM_CLI_DATA, ITF_NUM_TOTAL };
+enum { ITF_NUM_JOY, ITF_NUM_CLI, ITF_NUM_CLI_DATA, ITF_NUM_KEY, ITF_NUM_TOTAL };
 
 #define CONFIG_TOTAL_LEN (TUD_CONFIG_DESC_LEN + \
-                          TUD_HID_DESC_LEN * 1 + \
+                          TUD_HID_DESC_LEN * 2 + \
                           TUD_CDC_DESC_LEN * 1)
 
 #define EPNUM_JOY 0x81
+#define EPNUM_KEY 0x82
 
 #define EPNUM_CLI_NOTIF 0x89
 #define EPNUM_CLI_OUT   0x0a
@@ -105,6 +112,10 @@ uint8_t const desc_configuration_joy[] = {
  
     TUD_CDC_DESCRIPTOR(ITF_NUM_CLI, 5, EPNUM_CLI_NOTIF,
                        8, EPNUM_CLI_OUT, EPNUM_CLI_IN, 64),
+
+    TUD_HID_DESCRIPTOR(ITF_NUM_KEY, 66, HID_ITF_PROTOCOL_NONE,
+                       sizeof(desc_hid_report_key), EPNUM_KEY,
+                       CFG_TUD_HID_EP_BUFSIZE, 1),
 };
 
 // Invoked when received GET CONFIGURATION DESCRIPTOR
@@ -191,6 +202,7 @@ static const char *string_desc_arr[] = {
     "Bishi D Cab R",
     "Bishi D Cab G",
     "Bishi D Cab B",
+    "Bishi Pico Keyboard",
 };
 
 // Invoked when received GET STRING DESCRIPTOR request

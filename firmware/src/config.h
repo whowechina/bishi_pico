@@ -9,6 +9,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#define KEY_MAPPING_NONE 0xfe
+
 typedef struct {
     uint8_t rgb_hsv; // 0: RGB, 1: HSV
     uint8_t val[3]; // RGB or HSV
@@ -24,6 +26,11 @@ typedef struct __attribute__((packed)) {
     } light;
     uint8_t theme;
     uint32_t sn;
+    struct {
+        bool joy;
+        bool key;
+        uint8_t map[4][4];
+    } hid;
 } bishi_cfg_t;
 
 typedef struct {
@@ -37,6 +44,7 @@ extern bishi_runtime_t bishi_runtime;
 
 void config_init();
 void config_changed(); // Notify the config has changed
+void config_reset_key_map();
 void config_factory_reset(); // Reset the config to factory default
 
 #endif

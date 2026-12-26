@@ -11,6 +11,20 @@ enum {
 
 void usb_descriptors_set_sn(uint64_t sn);
 
+#define BISHI_PICO_REPORT_DESC_NKRO                                         \
+    HID_USAGE_PAGE(HID_USAGE_PAGE_DESKTOP),                                  \
+    HID_USAGE(HID_USAGE_DESKTOP_KEYBOARD),                                   \
+    HID_COLLECTION(HID_COLLECTION_APPLICATION),                             \
+        HID_USAGE_PAGE(HID_USAGE_PAGE_KEYBOARD),                             \
+        HID_USAGE_MIN(224), HID_USAGE_MAX(231),                             \
+        HID_LOGICAL_MIN(0), HID_LOGICAL_MAX(1),                             \
+        HID_REPORT_SIZE(1), HID_REPORT_COUNT(8),                            \
+        HID_INPUT(HID_DATA | HID_VARIABLE | HID_ABSOLUTE),                   \
+        HID_USAGE_MIN(0), HID_USAGE_MAX(119),                               \
+        HID_REPORT_SIZE(1), HID_REPORT_COUNT(120),                          \
+        HID_INPUT(HID_DATA | HID_VARIABLE | HID_ABSOLUTE),                   \
+    HID_COLLECTION_END
+
 // because they are missing from tusb_hid.h
 #define HID_STRING_INDEX(x) HID_REPORT_ITEM(x, 7, RI_TYPE_LOCAL, 1)
 #define HID_STRING_INDEX_N(x, n) HID_REPORT_ITEM(x, 7, RI_TYPE_LOCAL, n)

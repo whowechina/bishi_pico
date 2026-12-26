@@ -174,7 +174,9 @@ You may need to build 2 to 4 controllers for a pary. For each controller:
 * You can set spin sensivity by "spin rate" command.
 * You can set spin direction by "spin <normal|reverse>" command.
 * You can set the LED brightness by "level" command.
-* Other than the spin direction, all settings are synced from the master to downstream controllers in the chain.
+* Use `hid <joy|key|both>` to select joystick, NKRO keyboard, or both.
+* Use `key` commands to set keyboard mappings. `key` lists available key names, `key reset` restores the default.
+* Spin direction, HID mode and keyboard mappings are configured per controller; the theme, LED level and spin rate are synced from the master to downstream controllers. Set keyboard mappings through the master's command line.
 
 ## CAD Source File
 I'm using OnShape free subscription. It's powerful but it can't archive original designs to local, so I can only share the link here. STL/DXF/DWG files are exported from this online document.  
